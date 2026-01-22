@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Remember Quiz Pro - CEPUNS Edition</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #4a90e2; 
+      --primary-dark-color: #357abd;
+      --secondary-color: #50c878;
+      --secondary-dark-color: #3cb371;
+      --tertiary-color: #ff6b6b;
+      --tertiary-dark-color: #e74c3c;
+      --accent-color: #f39c12;
+      --accent-dark-color: #e67e22;
+      --cepuns-color: #cb2d3e; 
+      --cepuns-dark-color: #ef473a;
+      --search-color: #8e44ad; /* Morado para búsqueda */
+      --search-dark-color: #732d91;
+      --text-color: #333;
+      --light-text-color: #666;
+      --background-color: #f4f7f6;
+      --card-background: #ffffff;
+      --border-color: #e0e0e0;
+      --success-light: #d4edda;
+      --error-light: #f8d7da;
+      --info-light: #d1ecf1;
+      --font-family: 'Poppins', sans-serif;
+      --font-size-base: 16px;
+      --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --border-radius: 12px;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: linear-gradient(135deg, #7f7fd5, #86a8e7, #91eae4);
+      margin: 0;
+      padding: 20px;
+      font-size: var(--font-size-base);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    .main-wrapper {
+      display: flex;
+      width: 100%;
+      max-width: 1200px;
+      margin: 20px auto;
+      gap: 25px;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    .sidebar, .countdown-sidebar {
+      flex: 0 0 260px;
+      background: var(--card-background);
+      padding: 25px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      align-self: flex-start;
+      box-sizing: border-box;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .container {
+      flex-grow: 1;
+      max-width: 700px;
+      background: var(--card-background);
+      padding: 40px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      text-align: center;
+      box-sizing: border-box;
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    h1 {
+      color: var(--primary-color);
+      font-weight: 700;
+      margin-bottom: 30px;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+    }
+
+    h3 {
+      color: var(--primary-dark-color);
+      font-weight: 600;
+      margin-top: 25px;
+      margin-bottom: 15px;
+      font-size: 1.2em;
+    }
+
+    h4 {
+        color: var(--light-text-color);
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 14px 18px;
+      margin: 12px 0;
+      border: 2px solid var(--border-color);
+      border-radius: var(--border-radius);
+      box-sizing: border-box;
+      font-size: var(--font-size-base);
+      color: var(--text-color);
+      background-color: #f9f9f9;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      min-height: 48px;
+      font-family: var(--font-family);
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--primary-color);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+    }
+
+    button {
+      background: linear-gradient(to right, var(--primary-color), var(--primary-dark-color));
+      color: white;
+      padding: 16px 24px;
+      margin: 12px 0;
+      border: none;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 600;
+      width: 100%;
+      box-sizing: border-box;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      font-family: var(--font-family);
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+    }
+
+    button:active {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+    }
+
+    button#showMultiQuizBtn {
+        background: linear-gradient(to right, var(--secondary-color), var(--secondary-dark-color));
+    }
+
+    button#showShazamQuizBtn {
+        background: linear-gradient(to right, var(--accent-color), var(--accent-dark-color));
+        color: white;
+    }
+
+    button#btnCepuns {
+        background: linear-gradient(to right, var(--cepuns-color), var(--cepuns-dark-color));
+        color: white;
+        border: 2px solid #fff; 
+    }
+
+    /* ESTILO BOTON BUSCAR */
+    button.btn-search {
+        background: linear-gradient(to right, var(--search-color), var(--search-dark-color));
+        color: white;
+    }
+
+    button[onclick*="mostrarFormularioBloque"],
+    button[onclick*="mostrarEditorBloques"],
+    button[onclick*="mostrarRepasoBloques"],
+    button[onclick*="guardarBloquePersonalizado"],
+    button[onclick*="guardarCambiosBloqueBtn"] {
+        background: linear-gradient(to right, var(--secondary-color), var(--secondary-dark-color));
+    }
+
+    button[onclick*="salirQuiz"],
+    button[onclick*="salirRepaso"],
+    button[onclick*="ocultarSetupMultiQuiz"],
+    button[onclick*="ocultarSetupShazamQuiz"],
+    button[onclick*="ocultarSetupCepuns"], 
+    button[onclick*="ocultarBusqueda"],
+    button[onclick*="location.reload()"],
+    button[onclick*="eliminarBloque"],
+    button.cancel-btn {
+      background: linear-gradient(to right, var(--tertiary-color), var(--tertiary-dark-color));
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .result-box {
+      text-align: left;
+      background: var(--background-color);
+      padding: 25px;
+      border-radius: var(--border-radius);
+      margin-top: 30px;
+      border: 1px solid var(--border-color);
+    }
+
+    .result-box h3 {
+      color: var(--text-color);
+      font-size: 18px;
+      margin-top: 20px;
+      margin-bottom: 15px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .result-box h3.error-title { color: var(--tertiary-dark-color); border-bottom-color: var(--tertiary-dark-color); }
+    .result-box h3.info-title { color: var(--primary-dark-color); border-bottom-color: var(--primary-dark-color); }
+    .result-box h3.section-title.info-title { color: var(--secondary-dark-color); border-bottom-color: var(--secondary-dark-color); }
+
+
+    .switch-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      font-size: 16px;
+      color: var(--text-color);
+      font-weight: 500;
+    }
+
+    .switch-container input[type="checkbox"] {
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      width: 50px;
+      height: 26px;
+      background-color: var(--border-color);
+      border-radius: 13px;
+      position: relative;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    .switch-container input[type="checkbox"]::before {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: white;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.3s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch-container input[type="checkbox"]:checked {
+      background-color: var(--primary-color);
+    }
+
+    .switch-container input[type="checkbox"]:checked::before {
+      transform: translateX(24px);
+    }
+
+    #mensaje {
+      margin-top: 20px;
+      font-size: 1.2em;
+      font-weight: 600;
+      min-height: 24px;
+      padding: 10px;
+      border-radius: var(--border-radius);
+    }
+
+    #mensaje.success { background-color: var(--success-light); color: var(--secondary-dark-color); }
+    #mensaje.error { background-color: var(--error-light); color: var(--tertiary-dark-color); }
+    #mensaje.info { background-color: var(--info-light); color: var(--primary-dark-color); }
+
+    #listaTrofeos, #listaTopTimes {
+      list-style: none;
+      padding: 0;
+      margin: 15px 0 0;
+    }
+
+    #listaTrofeos li {
+      background-color: var(--success-light);
+      border-left: 4px solid var(--secondary-color);
+      padding: 10px 15px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      font-size: 0.95em;
+      color: var(--secondary-dark-color);
+      text-align: left;
+      font-weight: 500;
+    }
+    
+    #listaTopTimes li {
+      background-color: var(--info-light);
+      border-left: 4px solid var(--primary-color);
+      padding: 10px 15px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      font-size: 0.95em;
+      color: var(--primary-dark-color);
+      text-align: left;
+      font-weight: 500;
+    }
+
+    .sidebar p, .countdown-sidebar p {
+      color: var(--text-color);
+      font-size: 1.1em;
+      margin-top: 10px;
+      font-weight: 600;
+    }
+
+    .countdown-sidebar p {
+        font-size: 1.4em;
+        color: var(--tertiary-color);
+    }
+
+    .review-word {
+      color: var(--primary-color);
+      font-weight: 700;
+    }
+
+    /* Custom Modal styles */
+    #customModal {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: var(--card-background);
+        border-radius: var(--border-radius);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        padding: 30px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        max-width: 450px;
+        width: 90%;
+        box-sizing: border-box;
+        animation: fadeInModal 0.3s ease-out;
+    }
+
+    #customModal.hidden {
+        display: none;
+    }
+
+    #modalMessage {
+        margin-bottom: 25px;
+        font-size: 1.2em;
+        text-align: center;
+        color: var(--text-color);
+        font-weight: 500;
+    }
+
+    #modalButtons {
+        display: flex;
+        gap: 15px;
+        width: 100%;
+        justify-content: center;
+    }
+
+    #modalButtons button {
+        padding: 12px 24px;
+        border-radius: var(--border-radius);
+        font-size: 16px;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        width: auto;
+        flex: 1;
+        max-width: 150px;
+    }
+
+    #modalButtons button.confirm-btn {
+        background: linear-gradient(to right, var(--primary-color), var(--primary-dark-color));
+        color: white;
+        border: none;
+    }
+
+    #modalButtons button.cancel-btn {
+        background: linear-gradient(to right, var(--tertiary-color), var(--tertiary-dark-color));
+        color: white;
+        border: none;
+    }
+
+    @keyframes fadeInModal {
+        from { opacity: 0; transform: translate(-50%, -40%); }
+        to { opacity: 1; transform: translate(-50%, -50%); }
+    }
+
+    #shazamModoQuizContainer label {
+        font-weight: 500;
+        color: var(--text-color);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        background-color: #f9f9f9;
+        border-radius: var(--border-radius);
+        border: 2px solid var(--border-color);
+        transition: border-color 0.3s ease, background-color 0.3s ease;
+    }
+
+    #shazamModoQuizContainer label:hover {
+        border-color: var(--accent-color);
+        background-color: #fff5e6;
+    }
+
+    #shazamModoQuizContainer input[type="radio"] {
+        accent-color: var(--accent-color);
+    }
+    
+    #bloqueCheckboxContainer, #cepunsCheckboxContainer {
+        background-color: #f9f9f9;
+        border: 2px solid var(--border-color);
+        text-align: left; 
+        max-height: 200px; 
+        overflow-y: auto; 
+        padding: 15px; 
+        margin-bottom: 20px; 
+        border-radius: var(--border-radius);
+    }
+
+    #bloqueCheckboxContainer label, #cepunsCheckboxContainer label {
+        font-weight: 500;
+        padding: 8px 0;
+        display: block;
+        cursor: pointer;
+    }
+    
+    #cepunsCheckboxContainer label:hover {
+        background-color: #ffeaea;
+        color: var(--cepuns-dark-color);
+    }
+
+    #contenidoRepaso, #resultadosBusqueda {
+        background-color: #f9f9f9;
+        border: 2px solid var(--border-color);
+    }
+
+    /* Estilos Resultados Búsqueda */
+    .search-result-item {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        border-left: 5px solid var(--search-color);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .search-result-item strong {
+        color: var(--primary-dark-color);
+        font-size: 1.1em;
+    }
+
+    .search-result-source {
+        display: block;
+        margin-top: 5px;
+        font-size: 0.85em;
+        color: var(--light-text-color);
+        font-style: italic;
+    }
+
+    #quizTimer {
+        font-size: 1.5em;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: var(--primary-color);
+        background-color: var(--info-light);
+        padding: 10px 20px;
+        border-radius: 30px;
+        display: inline-block;
+    }
+
+    #pregunta {
+        font-size: 1.4em;
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 25px;
+    }
+
+    hr {
+        border: 0;
+        height: 1px;
+        background: var(--border-color);
+        margin: 25px 0;
+    }
+
+    @media (max-width: 992px) {
+      .main-wrapper {
+        flex-direction: column;
+        align-items: center;
+      }
+      .sidebar, .countdown-sidebar {
+        width: 100%;
+        max-width: 700px;
+        order: 2;
+      }
+      .container {
+        width: 100%;
+        max-width: 700px;
+        order: 1;
+        margin-bottom: 25px;
+      }
+      .sidebar { order: 2; }
+      .countdown-sidebar { order: 3; }
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 10px; }
+      .container, .sidebar, .countdown-sidebar {
+        padding: 25px;
+      }
+      h1 {
+        font-size: 24px;
+      }
+      button {
+        font-size: 16px;
+        padding: 14px 20px;
+      }
+      .switch-container {
+        font-size: 14px;
+      }
+      #shazamModoQuizContainer {
+          flex-direction: column;
+          gap: 10px;
+      }
+      #modalButtons {
+          flex-direction: column;
+      }
+      #modalButtons button {
+          max-width: none;
+          width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="main-wrapper">
+    <div class="sidebar">
+      <h3>📅 Último Bloque Usado</h3>
+      <p id="ultimoUso">---</p>
+      <div style="background-color: var(--success-light); padding: 20px; border-radius: var(--border-radius); margin-top: 30px; border-left: 5px solid var(--secondary-color);">
+        <h3 style="margin-top: 0; color: var(--secondary-dark-color);">🏆 Sala de Trofeos</h3>
+        <ul id="listaTrofeos">(vacío)</ul>
+      </div>
+      <div style="background-color: var(--info-light); padding: 20px; border-radius: var(--border-radius); margin-top: 30px; border-left: 5px solid var(--primary-color);">
+          <h3 style="margin-top: 0; color: var(--primary-dark-color);">⏱️ Mejores Tiempos</h3>
+          <ul id="listaTopTimes">(vacío)</ul>
+      </div>
+    </div>
+
+    <div class="container">
+      <h1>📘 Remember Quiz Pro</h1>
+
+      <div id="setup">
+        <h3>📂 Selecciona un Bloque (Modo Normal)</h3>
+        <select id="bloqueSelect"></select>
+
+        <div class="switch-container">
+          <input type="checkbox" id="modoAleatorio">
+          <label for="modoAleatorio">🔀 Modo Aleatorio</label>
+        </div>
+
+        <button onclick="iniciarQuiz()">🎯 Iniciar Quiz Normal</button>
+        <button id="showMultiQuizBtn" onclick="mostrarSetupMultiQuiz()">🧠 Iniciar Multi-Quiz</button>
+        <button id="showShazamQuizBtn" onclick="mostrarSetupShazamQuiz()">⚡️ ¡Shazam!</button>
+        <button id="btnCepuns" onclick="mostrarSetupCepuns()">🎓 CEPUNS</button>
+        
+        <hr>
+        <button onclick="mostrarFormularioBloque()">➕ Agregar Nuevo Bloque</button>
+        <button onclick="mostrarEditorBloques()">🛠️ Editar Bloques</button>
+        <button onclick="mostrarRepasoBloques()">📖 Repasar Bloques</button>
+        
+        <button class="btn-search" onclick="mostrarBusqueda()">🔍 Buscar Palabra</button>
+
+        <div id="nuevoBloqueForm" class="hidden">
+          <h3>📝 Crear Nuevo Bloque</h3>
+          <input type="text" id="nombreBloque" placeholder="Nombre del bloque">
+          <textarea id="contenidoBloque" rows="6" placeholder="Ej: rapido:veloz&#10;bonito, hermoso:precioso"></textarea>
+          <button onclick="guardarBloquePersonalizado()">💾 Guardar Bloque</button>
+        </div>
+
+        <div id="editorBloques" class="hidden">
+          <h3>🗂️ Editar / Eliminar Bloques</h3>
+          <select id="bloquesGuardados"></select>
+          <div id="editorContenidoBloqueDiv" class="hidden" style="margin-top: 25px;">
+              <input type="text" id="editorNombreBloque" placeholder="Nuevo nombre del bloque">
+              <textarea id="editorContenidoBloque" rows="8" placeholder="Ej: palabra:sinónimo1,sinónimo2&#10;palabra2, palabra3:sinónimoA"></textarea>
+              <button id="guardarCambiosBloqueBtn">💾 Guardar Cambios</button>
+          </div>
+          <button onclick="eliminarBloque()" style="margin-top: 15px;">🗑️ Eliminar Bloque Seleccionado</button>
+        </div>
+
+        <div id="repasoBloques" class="hidden">
+            <h3>📖 Contenido del Bloque</h3>
+            <select id="repasoBloqueSelect"></select>
+            <div id="contenidoRepaso" style="text-align: left; margin-top: 25px; max-height: 350px; overflow-y: auto; padding: 20px;">
+                <p>Selecciona un bloque para ver su contenido.</p>
+            </div>
+            <button onclick="salirRepaso()" style="margin-top: 15px;">↩️ Volver</button>
+        </div>
+      </div>
+
+      <div id="busquedaSection" class="hidden">
+        <h3 style="color: var(--search-color);">🔍 Buscador Global</h3>
+        <p>Escribe una palabra para ver si existe y su significado.</p>
+        <input type="text" id="inputBusqueda" placeholder="Escribe aquí..." onkeyup="realizarBusqueda()" autofocus>
+        
+        <div id="resultadosBusqueda" style="text-align: left; margin-top: 15px; max-height: 400px; overflow-y: auto; padding: 15px; border-radius: var(--border-radius);">
+           <p style="text-align: center; color: #999;">Los resultados aparecerán aquí...</p>
+        </div>
+        
+        <button onclick="ocultarBusqueda()" style="margin-top: 15px;">↩️ Volver</button>
+      </div>
+      
+      <div id="multiQuizSetup" class="hidden">
+        <h3>🧠 Configuración de Multi-Quiz</h3>
+        <h4>📂 Selecciona Bloque(s)</h4>
+        <div id="bloqueCheckboxContainer"></div>
+        <button onclick="iniciarMultiQuiz()">🎯 Iniciar Multi-Quiz</button>
+        <button onclick="ocultarSetupMultiQuiz()">↩️ Volver</button>
+      </div>
+
+      <div id="cepunsSetup" class="hidden">
+        <h3 style="color: var(--cepuns-color);">🎓 Configuración CEPUNS</h3>
+        <p>Elige manualmente los bloques para tu examen:</p>
+        <div id="cepunsCheckboxContainer"></div>
+        <button id="btnCepuns" onclick="iniciarCepunsQuiz()">📝 Comenzar Examen CEPUNS</button>
+        <button onclick="ocultarSetupCepuns()">↩️ Volver</button>
+      </div>
+
+      <div id="shazamQuizSetup" class="hidden">
+        <h3>⚡️ ¡Shazam! Configuración</h3>
+        <h4>📂 Selecciona UN Bloque</h4>
+        <select id="shazamBloqueSelect"></select>
+
+        <h4>🕹️ Elige un Modo</h4>
+        <div id="shazamModoQuizContainer" style="display: flex; justify-content: center; gap: 25px; margin-bottom: 25px; font-size: 16px;">
+          <label style="cursor: pointer;"><input type="radio" name="shazamModoQuiz" value="UNITARIO" checked> 🧱 Unitario</label>
+          <label style="cursor: pointer;"><input type="radio" name="shazamModoQuiz" value="COMBINADO"> 🔀 Combinado</label>
+        </div>
+        
+        <button onclick="iniciarShazamQuiz()" id="showShazamQuizBtn">⚡️ ¡Empezar Shazam!</button>
+        <button onclick="ocultarSetupShazamQuiz()">↩️ Volver</button>
+        <hr>
+        <button onclick="mostrarFormularioBloque(true)">➕ Agregar Nuevo Bloque (Shazam!)</button>
+      </div>
+
+      <div id="quiz" class="hidden">
+        <p id="quizTimer">00:00</p>
+        <h3 id="pregunta"></h3>
+        <input type="text" id="respuesta" placeholder="Escribe el sinónimo" onkeydown="if(event.key==='Enter'){verificarRespuesta()}" autofocus>
+        <button onclick="verificarRespuesta()">✅ Responder</button>
+        <button onclick="salirQuiz()">🚪 Salir</button>
+        <p id="mensaje"></p>
+      </div>
+
+      <div id="resultado" class="hidden">
+        <h2>📊 Resultados de <span id="resultadoTituloBloque" style="color: var(--primary-color);"></span></h2>
+        <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+            <p>✅ <b>Correctas:</b> <span id="aciertos" style="color: var(--secondary-color); font-size: 1.2em;"></span></p>
+            <p>❌ <b>Incorrectas:</b> <span id="errores" style="color: var(--tertiary-color); font-size: 1.2em;"></span></p>
+            <p>📘 <b>RAE:</b> <span id="otrosAceptados" style="color: var(--primary-color); font-size: 1.2em;"></span></p>
+            <p>❓ <b>Sin Contestar:</b> <span id="noContestadas" style="color: var(--light-text-color); font-size: 1.2em;"></span></p>
+        </div>
+        <p>⏱️ <b>Tiempo Total:</b> <span id="tiempoTotal" style="font-weight: 700; color: var(--primary-dark-color);"></span></p>
+
+        <div class="result-box">
+          <h3 class="section-title error-title">❌ INCORRECTAS</h3>
+          <div id="detalleErrores"></div>
+
+          <h3 class="section-title info-title">📘 SEGUNDAS ACEPCIONES (RAE)</h3>
+          <div id="detalleOtrosAceptados"></div>
+
+          <h3 class="section-title section-title info-title">❓ NO CONTESTADAS</h3>
+          <div id="detalleNoContestadas"></div>
+        </div>
+
+        <button onclick="location.reload()" style="margin-top: 25px;">🔁 Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="countdown-sidebar">
+      <h3>⏳ Días Restantes para el Examen</h3>
+      <p id="diasRestantes">---</p>
+    </div>
+  </div>
+
+  <div id="customModal" class="hidden">
+      <div class="modal-content">
+          <p id="modalMessage"></p>
+          <div id="modalButtons">
+              <button id="modalConfirmBtn" class="confirm-btn">Aceptar</button>
+              <button id="modalCancelBtn" class="cancel-btn">Cancelar</button>
+          </div>
+      </div>
+  </div>
+
+  <script>
+    const DEFAULT_BLOQUES = {
+        "BLOQUE 1": [
+            { palabra: "conspicuo", sinonimos: ["ilustre"] }, { palabra: "inicuo", sinonimos: ["malvado"] }, { palabra: "dadivoso", sinonimos: ["generoso"] }, { palabra: "taciturno", sinonimos: ["callado"] }, { palabra: "derogar", sinonimos: ["anular"] }, { palabra: "feraz", sinonimos: ["fértil"] }, { palabra: "altivez", sinonimos: ["orgullo"] }, { palabra: "languidecer", sinonimos: ["debilitarse"] }, { palabra: "mesura", sinonimos: ["prudencia"] }, { palabra: "luctuoso", sinonimos: ["doloroso"] }, { palabra: "malsín", sinonimos: ["difamador"] }, { palabra: "abyecto", sinonimos: ["vil", "ruin"] }, { palabra: "acervo", sinonimos: ["patrimonio"] }, { palabra: "narciso", sinonimos: ["vanidoso"] }, { palabra: "aciago", sinonimos: ["desgraciado"] }, { palabra: "escéptico", sinonimos: ["incrédulo"] }, { palabra: "displicencia", sinonimos: ["indiferencia"] }, { palabra: "irrisorias", sinonimos: ["ridículas"] }, { palabra: "escarnio", sinonimos: ["burla"] }, { palabra: "lenitivo", sinonimos: ["calmante"] }, { palabra: "fulgor", sinonimos: ["brillo"] }, { palabra: "encono", sinonimos: ["odio", "rencor"] }, { palabra: "lisonja", sinonimos: ["adulación"] }, { palabra: "furibundo", sinonimos: ["colérico"] }, { palabra: "vacuo", sinonimos: ["vacío"] }, { palabra: "bizantinas", sinonimos: ["irrelevante"] }, { palabra: "quimera", sinonimos: ["ilusión"] }
+        ],
+        "BLOQUE 2": [
+            { palabra: "dimitir", sinonimos: ["renunciar"] }, { palabra: "zaherir", sinonimos: ["humillar"] }, { palabra: "aherrojar", sinonimos: ["aprisionar"] }, { palabra: "epifanía", sinonimos: ["revelación"] }, { palabra: "sindicar", sinonimos: ["acusar", "señalar"] }, { palabra: "manumiso", sinonimos: ["liberado"] }, { palabra: "pingüe", sinonimos: ["abundante"] }, { palabra: "atiborrado", sinonimos: ["lleno"] }, { palabra: "lóbrego", sinonimos: ["oscuro"] }, { palabra: "promulgar", sinonimos: ["difundir"] }, { palabra: "ingentes", sinonimos: ["grande"] }, { palabra: "exiguas", sinonimos: ["pequeño"] }, { palabra: "deceso", sinonimos: ["muerte"] }, { palabra: "copioso", sinonimos: ["abundante"] }, { palabra: "borroso", sinonimos: ["dudoso"] }, { palabra: "vejar", sinonimos: ["humillar"] }, { palabra: "oprobio", sinonimos: ["deshonra"] }, { palabra: "prescindir", sinonimos: ["excluir", "omitir"] }, { palabra: "mitigar", sinonimos: ["reducir", "aliviar"] }, { palabra: "resarcir", sinonimos: ["compensar"] }, { palabra: "sedición", sinonimos: ["rebelión"] }, { palabra: "vindicar", sinonimos: ["redimir"] }, { palabra: "ojeriza", sinonimos: ["enojo"] }, { palabra: "bisoño", sinonimos: ["principiante"] }, { palabra: "riada", sinonimos: ["inundación"] }, { palabra: "inerme", sinonimos: ["indefenso"] }
+        ],
+        "BLOQUE 3": [
+            { palabra: "aliñado", sinonimos: ["arreglado"] }, { palabra: "galano", sinonimos: ["elegante"] }, { palabra: "nadería", sinonimos: ["trivial"] }, { palabra: "suntuoso", sinonimos: ["costoso"] }, { palabra: "perpetrador", sinonimos: ["delito"] }, { palabra: "exordio", sinonimos: ["introducir"] }, { palabra: "introito", sinonimos: ["entrada"] }, { palabra: "mañero", sinonimos: ["manejable", "hábil"] }, { palabra: "jaleo", sinonimos: ["alboroto"] }, { palabra: "desvergüenza", sinonimos: ["cinismo"] }, { palabra: "displicencia", sinonimos: ["indiferencia"] }, { palabra: "aplo-mo", sinonimos: ["serenidad"] }, { palabra: "preludio", sinonimos: ["comienzo"] }, { palabra: "insimientes", sinonimos: ["ignorante"] }, { palabra: "insurgente", sinonimos: ["rebelde"] }, { palabra: "utopía", sinonimos: ["idea"] }, { palabra: "vituperio", sinonimos: ["crítica", "dura"] }, { palabra: "egregio", sinonimos: ["ilustre", "distinguido"] }, { palabra: "incuria", sinonimos: ["descuido"] }, { palabra: "pericia", sinonimos: ["habilidad"] }, { palabra: "conmina", sinonimos: ["amenazar"] }, { palabra: "horadar", sinonimos: ["perforar"] }, { palabra: "indigente", sinonimos: ["pobre"] }, { palabra: "hospiciano", sinonimos: ["huérfano"] }, { palabra: "ignaro", sinonimos: ["ignorante"] }, { palabra: "jolgorio", sinonimos: ["diversión"] }, { palabra: "voluble", sinonimos: ["mudable"] }
+        ],
+        "BLOQUE 4": [
+            { palabra: "inhumar", sinonimos: ["enterrar"] }, { palabra: "furibunda", sinonimos: ["colerico"] }, { palabra: "venturosa", sinonimos: ["afortunada"] }, { palabra: "exultante", sinonimos: ["jubiloso"] }, { palabra: "desidia", sinonimos: ["desinterés"] }, { palabra: "pusilanimidad", sinonimos: ["cobardía"] }, { palabra: "lacónicamente", sinonimos: ["brevemente"] }, { palabra: "tedio", sinonimos: ["aburrimiento"] }, { palabra: "cicatería", sinonimos: ["tacañería"] }, { palabra: "ingente", sinonimos: ["enorme"] }, { palabra: "inhóspito", sinonimos: ["desagradable"] }, { palabra: "baladí", sinonimos: ["trivial"] }, { palabra: "profuso", sinonimos: ["abundante"] }, { palabra: "fútil", sinonimos: ["inútil"] }, { palabra: "vilipendiar", sinonimos: ["despreciar"] }, { palabra: "ignoto", sinonimos: ["no descubierto"] }, { palabra: "quimera", sinonimos: ["ilusión"] }, { palabra: "oneroso", sinonimos: ["costoso"] }, { palabra: "élite", sinonimos: ["minoría"] }, { palabra: "inicuo", sinonimos: ["injusto"] }, { palabra: "aplomo", sinonimos: ["serenidad"] }, { palabra: "radical", sinonimos: ["extremo"] }, { palabra: "supeditar", sinonimos: ["subordinar"] }, { palabra: "capaz", sinonimos: ["hábil"] }, { palabra: "longevidad", sinonimos: ["durabilidad"] }, { palabra: "ludibrio", sinonimos: ["burla"] }, { palabra: "austero", sinonimos: ["sobrio"] }, { palabra: "vituperio", sinonimos: ["insulto"] }, { palabra: "próspero", sinonimos: ["exitoso"] }, { palabra: "satisfecho", sinonimos: ["complacido"] }, { palabra: "sedicioso", sinonimos: ["rebelde"] }, { palabra: "vehemencia", sinonimos: ["pasión"] }, { palabra: "temerario", sinonimos: ["audaz"] }
+        ],
+        "BLOQUE 5": [
+            { palabra: "inerte", sinonimos: ["inmóvil"] }, { palabra: "inverne", sinonimos: ["insensible"] }, { palabra: "condensar", sinonimos: ["compactar"] }, { palabra: "candoroso", sinonimos: ["ingenuo"] }, { palabra: "suspicaz", sinonimos: ["desconfiado"] }, { palabra: "desdeñar", sinonimos: ["despreciar"] }, { palabra: "exhumar", sinonimos: ["desenterrar"] }, { palabra: "extenuado", sinonimos: ["cansado"] }, { palabra: "obnubilado", sinonimos: ["confundido"] }, { palabra: "paupérrimo", sinonimos: ["pobre"] }, { palabra: "felonía", sinonimos: ["traición"] }, { palabra: "pesaroso", sinonimos: ["apesadumbrado"] }, { palabra: "lúgubre", sinonimos: ["tétrico", "oscuro"] }, { palabra: "decrépito", sinonimos: ["viejo", "ajado"] }, { palabra: "timorato", sinonimos: ["miedoso"] }, { palabra: "fatuo", sinonimos: ["vanidoso"] }, { palabra: "frívolo", sinonimos: ["trivial"] }, { palabra: "deletéreo", sinonimos: ["dañino"] }, { palabra: "celeste", sinonimos: ["divino"] }, { palabra: "escueto", sinonimos: ["breve"] }, { palabra: "crucial", sinonimos: ["fundamental", "esencial"] }, { palabra: "vital", sinonimos: ["esencial"] }, { palabra: "manumitir", sinonimos: ["liberar"] }, { palabra: "repatriación", sinonimos: ["retorno"] }, { palabra: "paradójico", sinonimos: ["contradicción"] }, { palabra: "vericuetos", sinonimos: ["laberintos"] }
+        ],
+        "BLOQUE 6": [
+            { palabra: "atavío", sinonimos: ["vestimenta"] }, { palabra: "abdicar", sinonimos: ["renunciar"] }, { palabra: "ordinario", sinonimos: ["común"] }, { palabra: "vanagloria", sinonimos: ["jactancia"] }, { palabra: "vulnerable", sinonimos: ["débil"] }, { palabra: "imprescindible", sinonimos: ["esencial"] }, { palabra: "fruslería", sinonimos: ["insignificancia"] }, { palabra: "impávido", sinonimos: ["sereno"] }, { palabra: "sempiterno", sinonimos: ["eterno"] }, { palabra: "impugnar", sinonimos: ["contradecir"] }, { palabra: "cruento", sinonimos: ["sangriento"] }, { palabra: "enaltecido", sinonimos: ["exaltado"] }, { palabra: "conmina", sinonimos: ["amenaza"] }, { palabra: "prolijo", sinonimos: ["cuidadoso"] }, { palabra: "dimisión", sinonimos: ["renuncia"] }, { palabra: "impeler", sinonimos: ["impulsar"] }, { palabra: "pifia", sinonimos: ["error"] }, { palabra: "desavenencia", sinonimos: ["discordia"] }, { palabra: "síncopa", sinonimos: ["reducción"] }, { palabra: "sensato", sinonimos: ["prudente", "sabio"] }, { palabra: "lumbrera", sinonimos: ["sabio"] }, { palabra: "abrupto", sinonimos: ["brusco"] }, { palabra: "ineluctable", sinonimos: ["inevitable"] }, { palabra: "trapacería", sinonimos: ["engaño", "picardía"] }, { palabra: "tránsfuga", sinonimos: ["desertor"] }, { palabra: "desertor", sinonimos: ["traidor"] }, { palabra: "áulico", sinonimos: ["cortés"] }
+        ],
+        "BLOQUE 7": [
+            { palabra: "verídico", sinonimos: ["verdadero"] }, { palabra: "predominante", sinonimos: ["principal"] }, { palabra: "autóctono", sinonimos: ["nativo"] }, { palabra: "patrocinar", sinonimos: ["auspiciar"] }, { palabra: "lúdico", sinonimos: ["recreativo"] }, { palabra: "cáustico", sinonimos: ["mordaz"] }, { palabra: "objetividad", sinonimos: ["imparcialidad"] }, { palabra: "statuquo", sinonimos: ["situación"] }, { palabra: "persuadir", sinonimos: ["convencer"] }, { palabra: "palidecer", sinonimos: ["descolorarse"] }, { palabra: "turbación", sinonimos: ["confusión"] }, { palabra: "lividez", sinonimos: ["palidez"] }, { palabra: "pasmo", sinonimos: ["asombro"] }, { palabra: "impasible", sinonimos: ["sereno"] }, { palabra: "estoico", sinonimos: ["firme"] }, { palabra: "afable", sinonimos: ["amable"] }, { palabra: "adusto", sinonimos: ["severo"] }, { palabra: "abstruso", sinonimos: ["complicado"] }, { palabra: "mirífico", sinonimos: ["admirable"] }, { palabra: "garboso", sinonimos: ["elegante"] }, { palabra: "altivo", sinonimos: ["arrogante"] }, { palabra: "jactarse", sinonimos: ["presumir"] }, { palabra: "atildado", sinonimos: ["pulcro"] }, { palabra: "mesurado", sinonimos: ["moderado"] }, { palabra: "remitir", sinonimos: ["enviar"] }, { palabra: "enhiesto", sinonimos: ["erguido"] }, { palabra: "inerme", sinonimos: ["indefenso"] }, { palabra: "obstá", sinonimos: ["impide"] }, { palabra: "cicatero", sinonimos: ["tacaño"] }, { palabra: "abstracción", sinonimos: ["aislamiento"] }, { palabra: "alegato", sinonimos: ["discurso"] }, { palabra: "antagonismo", sinonimos: ["rivalidad"] }, { palabra: "celeridad", sinonimos: ["rapidez"] }, { palabra: "corroborar", sinonimos: ["confirmar"] }, { palabra: "desdeñar", sinonimos: ["despreciar"] }, { palabra: "derrotero", sinonimos: ["rumbo"] }, { palabra: "dilucidar", sinonimos: ["aclarar"] }
+        ],
+        "BLOQUE 8": [
+            { palabra: "esporádico", sinonimos: ["ocasional"] }, { palabra: "frivolidad", sinonimos: ["superficialidad"] }, { palabra: "inmutable", sinonimos: ["constante"] }, { palabra: "lucro", sinonimos: ["ganancia"] }, { palabra: "menoscabar", sinonimos: ["dañar"] }, { palabra: "postrimerías", sinonimos: ["final"] }, { palabra: "prescindir", sinonimos: ["omitir"] }, { palabra: "proliferar", sinonimos: ["multiplicarse"] }, { palabra: "relievar", sinonimos: ["destacar"] }, { palabra: "sesgo", sinonimos: ["parcialidad"] }, { palabra: "veleidad", sinonimos: ["capricho"] }, { palabra: "veto", sinonimos: ["prohibición"] }, { palabra: "congruencia", sinonimos: ["coherencia"] }, { palabra: "crónico", sinonimos: ["persistente"] }, { palabra: "devenir", sinonimos: ["transformación"] }, { palabra: "disentir", sinonimos: ["discrepar"] }, { palabra: "estentóreo", sinonimos: ["ruidoso"] }, { palabra: "fiscalizar", sinonimos: ["vigilar"] }, { palabra: "fonético", sinonimos: ["sonoro"] }, { palabra: "gama", sinonimos: ["variedad"] }, { palabra: "gradual", sinonimos: ["progresivo"] }, { palabra: "inculcar", sinonimos: ["enseñar"] }, { palabra: "mitigar", sinonimos: ["aliviar"] }, { palabra: "precariedad", sinonimos: ["escasez"] }, { palabra: "propenso", sinonimos: ["inclinado"] }, { palabra: "purga", sinonimos: ["expulsión"] }, { palabra: "risible", sinonimos: ["cómico"] }, { palabra: "sempiterno", sinonimos: ["eterno"] }, { palabra: "sondeo", sinonimos: ["encuesta"] }, { palabra: "súbito", sinonimos: ["repentino"] }, { palabra: "yerro", sinonimos: ["error"] }, { palabra: "zozobra", sinonimos: ["angustia"] }, { palabra: "abolir", sinonimos: ["suprimir"] }, { palabra: "avalar", sinonimos: ["respaldar"] }, { palabra: "aducir", sinonimos: ["alegar"] }, { palabra: "anuencia", sinonimos: ["aprobación"] }, { palabra: "exento", sinonimos: ["liberado"] }
+        ],
+        "BLOQUE 9": [
+            { palabra: "férreo", sinonimos: ["estricto"] }, { palabra: "hacinar", sinonimos: ["amontonar"] }, { palabra: "heteróclito", sinonimos: ["extraño"] }, { palabra: "inherente", sinonimos: ["esencial"] }, { palabra: "jingoísmo", sinonimos: ["nacionalismo"] }, { palabra: "monipodio", sinonimos: ["inflorescencia"] }, { palabra: "mezquino", sinonimos: ["miserable"] }, { palabra: "plausible", sinonimos: ["razonable"] }, { palabra: "pretérito", sinonimos: ["pasado"] }, { palabra: "ralentizar", sinonimos: ["retardar"] }, { palabra: "secuela", sinonimos: ["consecuencia"] }, { palabra: "semántico", sinonimos: ["lingüístico"] }, { palabra: "teratológico", sinonimos: ["deformado"] }, { palabra: "virulencia", sinonimos: ["agresividad"] }, { palabra: "concurrir", sinonimos: ["asistir"] }, { palabra: "vatcinar", sinonimos: ["predecir"] }, { palabra: "vestigio", sinonimos: ["rastro"] }, { palabra: "melifluo", sinonimos: ["empalagoso"] }, { palabra: "sutil", sinonimos: ["delicado"] }, { palabra: "agobiante", sinonimos: ["abrumador"] }, { palabra: "postulado", sinonimos: ["principio"] }, { palabra: "coacción", sinonimos: ["imposición"] }, { palabra: "cognición", sinonimos: ["conocimiento"] }, { palabra: "egocéntrico", sinonimos: ["narcisista"] }, { palabra: "relativo", sinonimos: ["vinculado"] }
+        ]
+    };
+
+    let bloques = {};
+    let preguntas = [], indice = 0, correctas = 0;
+    let errores = [], noContestadas = [], otrosAceptados = [];
+    let currentQuizBlockNames = [];
+    
+    let timerInterval;
+    let startTime;
+    let elapsedTime = 0;
+
+    let resolveModalPromise;
+    let returnToShazamAfterSave = false; 
+
+    function showCustomModal(message, isConfirm = false) {
+        return new Promise(resolve => {
+            resolveModalPromise = resolve;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('modalConfirmBtn').style.display = 'inline-block';
+            document.getElementById('modalCancelBtn').style.display = isConfirm ? 'inline-block' : 'none';
+            document.getElementById('modalConfirmBtn').textContent = isConfirm ? 'Aceptar' : 'Entendido';
+            document.getElementById('customModal').classList.remove('hidden');
+        });
+    }
+
+    function hideCustomModal(result) {
+        document.getElementById('customModal').classList.add('hidden');
+        if (resolveModalPromise) {
+            resolveModalPromise(result);
+            resolveModalPromise = null;
+        }
+    }
+
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => hideCustomModal(true));
+    document.getElementById('modalCancelBtn').addEventListener('click', () => hideCustomModal(false));
+
+    function quitarTildes(texto) {
+      return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function startTimer() {
+        startTime = Date.now();
+        elapsedTime = 0;
+        const timerDisplay = document.getElementById('quizTimer');
+        timerDisplay.textContent = "00:00";
+        timerInterval = setInterval(() => {
+            elapsedTime = Math.floor((Date.now() - startTime) / 1000);
+            timerDisplay.textContent = formatTime(elapsedTime);
+        }, 1000);
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
+
+    function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+    }
+
+    function cargarBloques() {
+      const select = document.getElementById("bloqueSelect");
+      const multiCheckboxContainer = document.getElementById("bloqueCheckboxContainer");
+      const cepunsCheckboxContainer = document.getElementById("cepunsCheckboxContainer"); 
+      const shazamSelect = document.getElementById("shazamBloqueSelect"); 
+      const editorSelect = document.getElementById("bloquesGuardados");
+      const repasoSelect = document.getElementById("repasoBloqueSelect");
+      
+      select.innerHTML = "";
+      multiCheckboxContainer.innerHTML = "";
+      cepunsCheckboxContainer.innerHTML = ""; 
+      shazamSelect.innerHTML = ""; 
+      editorSelect.innerHTML = "";
+      repasoSelect.innerHTML = "";
+
+      const defaultOption = document.createElement("option");
+      defaultOption.value = "";
+      defaultOption.textContent = "-- Selecciona un bloque --";
+      select.appendChild(defaultOption.cloneNode(true));
+      shazamSelect.appendChild(defaultOption.cloneNode(true)); 
+      editorSelect.appendChild(defaultOption.cloneNode(true));
+      repasoSelect.appendChild(defaultOption.cloneNode(true));
+
+      Object.keys(bloques).forEach(nombre => {
+        const option = document.createElement("option");
+        option.value = nombre;
+        option.textContent = nombre;
+        
+        select.appendChild(option.cloneNode(true));
+        editorSelect.appendChild(option.cloneNode(true));
+        repasoSelect.appendChild(option.cloneNode(true));
+        shazamSelect.appendChild(option.cloneNode(true)); 
+
+        const labelMulti = document.createElement("label");
+        labelMulti.innerHTML = `<input type="checkbox" name="bloque" value="${nombre}"> ${nombre}`;
+        multiCheckboxContainer.appendChild(labelMulti);
+
+        const labelCepuns = document.createElement("label");
+        labelCepuns.innerHTML = `<input type="checkbox" name="bloqueCepuns" value="${nombre}"> ${nombre}`;
+        cepunsCheckboxContainer.appendChild(labelCepuns);
+      });
+    }
+
+    // --- FUNCIONES DE NAVEGACIÓN Y BÚSQUEDA ---
+
+    function ocultarTodo() {
+        document.getElementById('setup').classList.add('hidden');
+        document.getElementById('multiQuizSetup').classList.add('hidden');
+        document.getElementById('shazamQuizSetup').classList.add('hidden');
+        document.getElementById('cepunsSetup').classList.add('hidden');
+        document.getElementById('busquedaSection').classList.add('hidden'); // Ocultar búsqueda
+        document.getElementById('nuevoBloqueForm').classList.add('hidden');
+        document.getElementById('editorBloques').classList.add('hidden');
+        document.getElementById('repasoBloques').classList.add('hidden');
+    }
+
+    function mostrarBusqueda() {
+        ocultarTodo();
+        document.getElementById('busquedaSection').classList.remove('hidden');
+        document.getElementById('inputBusqueda').value = '';
+        document.getElementById('resultadosBusqueda').innerHTML = '<p style="text-align: center; color: #999;">Los resultados aparecerán aquí...</p>';
+        document.getElementById('inputBusqueda').focus();
+    }
+
+    function ocultarBusqueda() {
+        document.getElementById('busquedaSection').classList.add('hidden');
+        document.getElementById('setup').classList.remove('hidden');
+    }
+
+    function realizarBusqueda() {
+        const query = document.getElementById('inputBusqueda').value.toLowerCase().trim();
+        const resultsDiv = document.getElementById('resultadosBusqueda');
+        const queryNorm = quitarTildes(query);
+        
+        if (query.length < 2) {
+            resultsDiv.innerHTML = '<p style="text-align: center; color: #999;">Escribe al menos 2 letras...</p>';
+            return;
+        }
+
+        let html = '';
+        let count = 0;
+
+        for (let nombreBloque in bloques) {
+            bloques[nombreBloque].forEach(item => {
+                const palabraNorm = quitarTildes(item.palabra.toLowerCase());
+                const sinonimosNorm = item.sinonimos.map(s => quitarTildes(s.toLowerCase()));
+
+                if (palabraNorm.includes(queryNorm) || sinonimosNorm.some(s => s.includes(queryNorm))) {
+                    count++;
+                    const highlightedWord = item.palabra.replace(new RegExp(query, 'gi'), match => `<span style="background:yellow">${match}</span>`);
+                    const highlightedSynonyms = item.sinonimos.join(', ').replace(new RegExp(query, 'gi'), match => `<span style="background:yellow">${match}</span>`);
+                    
+                    html += `
+                    <div class="search-result-item">
+                        <strong>${highlightedWord}</strong>: ${highlightedSynonyms}
+                        <span class="search-result-source">Encontrado en: <b>${nombreBloque}</b></span>
+                    </div>`;
+                }
+            });
+        }
+
+        if (count === 0) {
+            resultsDiv.innerHTML = '<p style="text-align: center; color: var(--tertiary-dark-color);">No se encontraron coincidencias.</p>';
+        } else {
+            resultsDiv.innerHTML = `<p style="text-align: right; font-size: 0.9em; margin-bottom:10px;">${count} resultado(s)</p>` + html;
+        }
+    }
+
+    // --- SETUP SCREENS ---
+
+    function mostrarSetupMultiQuiz() {
+        ocultarTodo();
+        document.getElementById('multiQuizSetup').classList.remove('hidden');
+    }
+
+    function ocultarSetupMultiQuiz() {
+        document.getElementById('multiQuizSetup').classList.add('hidden');
+        document.getElementById('setup').classList.remove('hidden');
+    }
+
+    function mostrarSetupShazamQuiz() {
+        ocultarTodo();
+        document.getElementById('shazamQuizSetup').classList.remove('hidden');
+    }
+
+    function ocultarSetupShazamQuiz() {
+        document.getElementById('shazamQuizSetup').classList.add('hidden');
+        document.getElementById('setup').classList.remove('hidden');
+    }
+
+    function mostrarSetupCepuns() {
+        ocultarTodo();
+        document.getElementById('cepunsSetup').classList.remove('hidden');
+    }
+
+    function ocultarSetupCepuns() {
+        document.getElementById('cepunsSetup').classList.add('hidden');
+        document.getElementById('setup').classList.remove('hidden');
+    }
+
+    function iniciarCepunsQuiz() {
+        const selectedCheckboxes = document.querySelectorAll('#cepunsCheckboxContainer input[type="checkbox"]:checked');
+        if (selectedCheckboxes.length === 0) {
+            showCustomModal("Por favor, selecciona al menos un bloque para tu examen CEPUNS.");
+            return;
+        }
+
+        currentQuizBlockNames = Array.from(selectedCheckboxes).map(cb => cb.value);
+        const quizDisplayName = "Examen CEPUNS (" + currentQuizBlockNames.length + " bloques)";
+        
+        let questionList = [];
+        currentQuizBlockNames.forEach(blockName => {
+            if (bloques[blockName]) {
+                questionList.push(...bloques[blockName].slice());
+            }
+        });
+
+        questionList.sort(() => Math.random() - 0.5);
+        
+        commonStartQuiz(quizDisplayName, questionList);
+    }
+
+
+    /**
+     * Common function to start any quiz.
+     */
+    async function commonStartQuiz(displayName, questionList) {
+        localStorage.setItem("ultimoUsoBloque", JSON.stringify({ nombre: displayName, fecha: new Date().toLocaleDateString('es-ES') }));
+        actualizarUltimoUso();
+
+        preguntas = questionList;
+        if (preguntas.length === 0) {
+            await showCustomModal("El/los bloque(s) seleccionado(s) está(n) vacío(s).");
+            if (!document.getElementById('cepunsSetup').classList.contains('hidden')) {
+                // Stay here
+            } else if (!document.getElementById('multiQuizSetup').classList.contains('hidden')) {
+                // Stay here
+            } else if (!document.getElementById('shazamQuizSetup').classList.contains('hidden')) {
+                // Stay here
+            } else {
+                document.getElementById('setup').classList.remove('hidden');
+            }
+            return;
+        }
+
+        indice = 0;
+        correctas = 0;
+        errores = [];
+        noContestadas = [];
+        otrosAceptados = [];
+        
+        ocultarTodo(); 
+        document.getElementById("quiz").classList.remove("hidden");
+        mostrarPregunta();
+        startTimer();
+    }
+
+    function iniciarQuiz() {
+      const bloqueSeleccionado = document.getElementById("bloqueSelect").value;
+      if (!bloqueSeleccionado) {
+        showCustomModal("Por favor, selecciona un bloque.");
+        return;
+      }
+      currentQuizBlockNames = [bloqueSeleccionado];
+      
+      const aleatorio = document.getElementById("modoAleatorio").checked;
+      let questionList = bloques[bloqueSeleccionado].slice();
+      if (aleatorio) questionList.sort(() => Math.random() - 0.5);
+
+      commonStartQuiz(bloqueSeleccionado, questionList);
+    }
+    
+    function iniciarMultiQuiz() {
+        const selectedCheckboxes = document.querySelectorAll('#bloqueCheckboxContainer input[type="checkbox"]:checked');
+        if (selectedCheckboxes.length === 0) {
+            showCustomModal("Por favor, selecciona al menos un bloque para iniciar el multi-quiz.");
+            return;
+        }
+
+        currentQuizBlockNames = Array.from(selectedCheckboxes).map(cb => cb.value);
+        const quizDisplayName = currentQuizBlockNames.join(', ');
+        
+        let questionList = [];
+        currentQuizBlockNames.forEach(blockName => {
+            if (bloques[blockName]) {
+                questionList.push(...bloques[blockName].slice()); 
+            }
+        });
+
+        const aleatorio = document.getElementById("modoAleatorio").checked;
+        if (aleatorio) {
+            questionList.sort(() => Math.random() - 0.5);
+        }
+        
+        commonStartQuiz(quizDisplayName, questionList);
+    }
+
+    function iniciarShazamQuiz() {
+        const selectedBlockName = document.getElementById("shazamBloqueSelect").value;
+        if (!selectedBlockName) {
+            showCustomModal("Por favor, selecciona un bloque para iniciar el ¡Shazam! Quiz.");
+            return;
+        }
+        if (!bloques[selectedBlockName] || bloques[selectedBlockName].length === 0) {
+            showCustomModal(`El bloque "${selectedBlockName}" está vacío.`);
+            return;
+        }
+
+        currentQuizBlockNames = [selectedBlockName];
+        const quizDisplayName = selectedBlockName; 
+        const modo = document.querySelector('input[name="shazamModoQuiz"]:checked').value;
+        
+        let questionList = [];
+
+        if (modo === 'UNITARIO') {
+            const uniqueSynonymGroups = new Map();
+
+            bloques[selectedBlockName].forEach(item => {
+                const synKey = item.sinonimos.slice().sort().join(','); 
+                if (!uniqueSynonymGroups.has(synKey)) {
+                    uniqueSynonymGroups.set(synKey, []);
+                }
+                if (!uniqueSynonymGroups.get(synKey).includes(item.palabra)) {
+                    uniqueSynonymGroups.get(synKey).push(item.palabra);
+                }
+            });
+
+            for (const [synKey, palabrasArray] of uniqueSynonymGroups.entries()) {
+                const randomWord = palabrasArray[Math.floor(Math.random() * palabrasArray.length)];
+                questionList.push({ palabra: randomWord, sinonimos: synKey.split(',') });
+            }
+            questionList.sort(() => Math.random() - 0.5);
+        } else { 
+            questionList = bloques[selectedBlockName].slice();
+            questionList.sort(() => Math.random() - 0.5);
+        }
+        
+        commonStartQuiz(quizDisplayName, questionList);
+    }
+
+
+    function mostrarPregunta() {
+      if (indice < preguntas.length) {
+        const mensajeElement = document.getElementById("mensaje");
+        mensajeElement.textContent = "";
+        mensajeElement.className = ""; 
+        document.getElementById("pregunta").textContent = `🗨️ (${indice + 1}/${preguntas.length}) ¿Sinónimo de "${preguntas[indice].palabra}"?`;
+        document.getElementById("respuesta").value = "";
+        document.getElementById("respuesta").focus();
+      } else {
+        mostrarResultados();
+      }
+    }
+
+    async function verificarRespuesta() {
+      const entrada = document.getElementById("respuesta").value.trim().toLowerCase();
+      const resp = quitarTildes(entrada);
+      const palabraActual = preguntas[indice].palabra;
+      const sinonimosOriginales = preguntas[indice].sinonimos;
+      const correctosNormalizados = sinonimosOriginales.map(s => quitarTildes(s.toLowerCase()));
+      const mensajeElement = document.getElementById("mensaje");
+
+      if (resp === "") {
+        noContestadas.push({ palabra: palabraActual, correctos: sinonimosOriginales });
+        mensajeElement.innerHTML = `❓ No contestada. La(s) respuesta(s) era(n): <b>${sinonimosOriginales.join(", ")}</b>`;
+        mensajeElement.className = "error";
+        indice++;
+        setTimeout(mostrarPregunta, 1500);
+        return;
+      }
+      if (correctosNormalizados.includes(resp)) {
+        correctas++;
+        mensajeElement.textContent = "✅ ¡Correcto!";
+        mensajeElement.className = "success";
+        indice++;
+        setTimeout(mostrarPregunta, 700);
+        return;
+      }
+      try {
+        const res = await fetch(`https://api.rae-api.com/api/word/${palabraActual}`);
+        if (!res.ok) {
+            throw new Error(`RAE API returned status ${res.status}`);
+        }
+        const data = await res.json();
+        let sinonimosRAENormalizados = [];
+        if (data.meanings) data.meanings.forEach(m => m.senses && m.senses.forEach(s => s.synonyms && sinonimosRAENormalizados.push(...s.synonyms.map(x => quitarTildes(x.toLowerCase())))));
+        
+        if (sinonimosRAENormalizados.includes(resp)) {
+          otrosAceptados.push({ palabra: palabraActual, tuRespuesta: entrada, correctos: sinonimosOriginales });
+          mensajeElement.innerHTML = `📘 Aceptado por RAE. La(s) respuesta(s) principal(es) era(n): <b>${sinonimosOriginales.join(", ")}</b>`;
+          mensajeElement.className = "info";
+        } else {
+          errores.push({ palabra: palabraActual, tuRespuesta: entrada, correctos: sinonimosOriginales });
+          mensajeElement.innerHTML = `❌ Incorrecto. La(s) respuesta(s) era(n): <b>${sinonimosOriginales.join(", ")}</b>`;
+          mensajeElement.className = "error";
+        }
+      } catch (e) {
+        errores.push({ palabra: palabraActual, tuRespuesta: entrada, correctos: sinonimosOriginales });
+        mensajeElement.innerHTML = `❌ Incorrecto. La(s) respuesta(s) era(n): <b>${sinonimosOriginales.join(", ")}</b> (Error al consultar RAE)`;
+        mensajeElement.className = "error";
+        console.error("Error fetching from RAE API:", e);
+      }
+      indice++;
+      setTimeout(mostrarPregunta, 1500);
+    }
+    
+    async function mostrarResultados() {
+      stopTimer();
+      const quizDisplayName = currentQuizBlockNames.join(', ');
+      if (errores.length === 0 && otrosAceptados.length === 0 && noContestadas.length === 0) {
+        registrarTrofeo(quizDisplayName);
+        actualizarTopTime(quizDisplayName, elapsedTime);
+      }
+      actualizarSalaTrofeos();
+      displayTopTimes();
+      document.getElementById("quiz").classList.add("hidden");
+      document.getElementById("resultado").classList.remove("hidden");
+      document.getElementById("resultadoTituloBloque").textContent = `"${quizDisplayName}"`;
+      document.getElementById("aciertos").textContent = correctas;
+      document.getElementById("errores").textContent = errores.length;
+      document.getElementById("noContestadas").textContent = noContestadas.length;
+      document.getElementById("otrosAceptados").textContent = otrosAceptados.length;
+      document.getElementById("tiempoTotal").textContent = formatTime(elapsedTime);
+      document.getElementById("detalleErrores").innerHTML = errores.length > 0 ? errores.map(e => `<div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);"><strong>Palabra:</strong> ${e.palabra}<br>Tu respuesta: <span style="color: var(--tertiary-dark-color); font-weight: bold;">${e.tuRespuesta}</span><br>Correcto(s): <span style="color: var(--primary-dark-color); font-weight: bold;">${e.correctos.join(", ")}</span></div>`).join("") : '<p>¡Ningún error! 🎉</p>';
+      document.getElementById("detalleNoContestadas").innerHTML = noContestadas.length > 0 ? noContestadas.map(e => `<div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);"><strong>Palabra:</strong> ${e.palabra}<br>No respondiste.<br>Correcto(s): <span style="color: var(--primary-dark-color); font-weight: bold;">${e.correctos.join(", ")}</span></div>`).join("") : '<p>¡Todas las preguntas fueron contestadas! 👍</p>';
+      document.getElementById("detalleOtrosAceptados").innerHTML = otrosAceptados.length > 0 ? otrosAceptados.map(e => `<div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);"><strong>Palabra:</strong> ${e.palabra}<br>Tu respuesta: <span style="color: var(--secondary-dark-color); font-weight: bold;">${e.tuRespuesta}</span><br>Correcto(s) en lista: <span style="color: var(--primary-dark-color); font-weight: bold;">${e.correctos.join(", ")}</span><br><span style="color: var(--primary-color); font-weight: bold;">✔ Aceptado por RAE</span></div>`).join("") : '<p>Ninguna respuesta alternativa aceptada por la RAE. 👏</p>';
+    }
+
+    function salirQuiz() {
+      stopTimer();
+      document.getElementById("quiz").classList.add("hidden");
+      document.getElementById("setup").classList.remove("hidden");
+    }
+
+    function recuperarBloques() {
+      const storedBlocks = localStorage.getItem("bloquesGuardados");
+      bloques = storedBlocks ? JSON.parse(storedBlocks) : JSON.parse(JSON.stringify(DEFAULT_BLOQUES));
+      if (!storedBlocks) localStorage.setItem("bloquesGuardados", JSON.stringify(bloques));
+      cargarBloques();
+    }
+    
+    function calcularDiasRestantes() {
+      const hoy = new Date();
+      const examen = new Date(Date.UTC(2025, 7, 25, 5, 0, 0)); 
+      const nowUtc = Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate(), hoy.getHours(), hoy.getMinutes(), hoy.getSeconds());
+      const diff = Math.ceil((examen.getTime() - nowUtc) / (1000 * 60 * 60 * 24));
+      const diasRestantesEl = document.getElementById("diasRestantes");
+      if (diff > 0) diasRestantesEl.textContent = diff;
+      else if (diff === 0) diasRestantesEl.textContent = "¡Hoy es el día!";
+      else diasRestantesEl.textContent = "Ya pasó!";
+    }
+    
+    function mostrarFormularioBloque(fromShazam = false){
+        returnToShazamAfterSave = fromShazam;
+        ocultarTodo();
+        document.getElementById("setup").classList.remove("hidden");
+        document.getElementById("nuevoBloqueForm").classList.remove("hidden");
+    }
+
+    function mostrarEditorBloques(){
+        ocultarTodo();
+        document.getElementById("setup").classList.remove("hidden");
+        document.getElementById("editorBloques").classList.remove("hidden");
+        if(document.getElementById("bloquesGuardados").value){
+            mostrarContenidoEditarBlooque();
+        } else {
+            document.getElementById("editorContenidoBloqueDiv").classList.add("hidden");
+        }
+    }
+
+    function mostrarRepasoBloques(){
+        ocultarTodo();
+        document.getElementById("setup").classList.remove("hidden");
+        const repasoEl = document.getElementById("repasoBloques");
+        repasoEl.classList.remove("hidden");
+        if(document.getElementById("repasoBloqueSelect").value){
+            mostrarContenidoRepaso();
+        } else {
+            document.getElementById("contenidoRepaso").innerHTML="<p>Selecciona un bloque para ver su contenido.</p>";
+        }
+    }
+
+    function salirRepaso(){document.getElementById("repasoBloques").classList.add("hidden");}
+
+    function mostrarContenidoRepaso(){
+        const select = document.getElementById("repasoBloqueSelect");
+        const contentDiv = document.getElementById("contenidoRepaso");
+        const blockName = select.value;
+        contentDiv.innerHTML="";
+        if(blockName && bloques[blockName]){
+            let htmlContent = `<h4>Contenido de "${blockName}"</h4><ul>`;
+            const groupedContent = new Map();
+            bloques[blockName].forEach(item => {
+                const synKey = item.sinonimos.slice().sort().join(',');
+                if (!groupedContent.has(synKey)) {
+                    groupedContent.set(synKey, []);
+                }
+                groupedContent.get(synKey).push(item.palabra);
+            });
+
+            for (const [synKey, palabrasArray] of groupedContent.entries()) {
+                const palabrasStr = palabrasArray.join(", ");
+                const sinonimosStr = synKey.split(',').join(', ');
+                htmlContent += `<li><span class="review-word">${palabrasStr}</span>: ${sinonimosStr}</li>`;
+            }
+            htmlContent += "</ul>";
+            contentDiv.innerHTML = htmlContent;
+        } else {
+            contentDiv.innerHTML="<p>Selecciona un bloque para ver su contenido.</p>";
+        }
+    }
+
+    function mostrarContenidoEditarBlooque(){
+        const select = document.getElementById("bloquesGuardados");
+        const nameInput = document.getElementById("editorNombreBloque");
+        const contentTextarea = document.getElementById("editorContenidoBloque");
+        const editorDiv = document.getElementById("editorContenidoBloqueDiv");
+        const blockName = select.value;
+
+        if(blockName && bloques[blockName]){
+            editorDiv.classList.remove("hidden");
+            nameInput.value = blockName;
+            const formattedContent = new Map(); 
+            bloques[blockName].forEach(item => {
+                const key = item.sinonimos.slice().sort().join(','); 
+                if (!formattedContent.has(key)) {
+                    formattedContent.set(key, []);
+                }
+                if (!formattedContent.get(key).includes(item.palabra)) { 
+                    formattedContent.get(key).push(item.palabra);
+                }
+            });
+            
+            let contentLines = [];
+            for (const [sinonimosKey, palabrasArray] of formattedContent.entries()) {
+                const palabras = palabrasArray.join(", ");
+                const sinonimos = sinonimosKey.split(',').join(', '); 
+                contentLines.push(`${palabras}: ${sinonimos}`);
+            }
+            contentTextarea.value = contentLines.join("\n");
+        } else {
+            editorDiv.classList.add("hidden");
+            nameInput.value = "";
+            contentTextarea.value = "";
+        }
+    }
+    
+    async function guardarCambiosBloque() {
+        const nombreBloqueAntiguo = document.getElementById("bloquesGuardados").value;
+        const nombreBloqueNuevo = document.getElementById("editorNombreBloque").value.trim();
+        const contenido = document.getElementById("editorContenidoBloque").value.trim();
+
+        if (!nombreBloqueNuevo || !contenido) {
+            await showCustomModal("Por favor, completa los campos de nombre y contenido.");
+            return;
+        }
+
+        const nuevosDatos = [];
+        contenido.split("\n").forEach(linea => {
+            const partes = linea.split(":").map(s => s.trim());
+            if (partes.length >= 2 && partes[0] && partes[1]) {
+                const palabras = partes[0].split(",").map(p => p.trim().toLowerCase()).filter(p => p !== "");
+                const sinonimos = partes[1].split(",").map(s => s.trim().toLowerCase()).filter(s => s !== "");
+                
+                if (sinonimos.length > 0) {
+                    palabras.forEach(palabra => {
+                        nuevosDatos.push({ palabra: palabra, sinonimos: sinonimos });
+                    });
+                }
+            }
+        });
+
+        if (nuevosDatos.length === 0) {
+            await showCustomModal("El contenido del bloque no tiene el formato correcto.");
+            return;
+        }
+
+        if (nombreBloqueAntiguo !== nombreBloqueNuevo) {
+            if (bloques.hasOwnProperty(nombreBloqueNuevo)) {
+                await showCustomModal(`Ya existe un bloque llamado "${nombreBloqueNuevo}".`);
+                return;
+            }
+            delete bloques[nombreBloqueAntiguo];
+            bloques[nombreBloqueNuevo] = nuevosDatos;
+        } else {
+            bloques[nombreBloqueNuevo] = nuevosDatos;
+        }
+
+        localStorage.setItem("bloquesGuardados", JSON.stringify(bloques));
+        cargarBloques();
+        document.getElementById("bloquesGuardados").value = nombreBloqueNuevo;
+        mostrarContenidoEditarBlooque();
+        await showCustomModal(`Bloque "${nombreBloqueNuevo}" actualizado exitosamente.`);
+    }
+
+    async function guardarBloquePersonalizado(){
+        const nombreBloque = document.getElementById("nombreBloque").value.trim();
+        const contenido = document.getElementById("contenidoBloque").value.trim();
+        
+        if(!nombreBloque||!contenido) {
+            await showCustomModal("Por favor completa los campos.");
+            return;
+        }
+        
+        if(bloques.hasOwnProperty(nombreBloque)) {
+            await showCustomModal(`Ya existe un bloque llamado "${nombreBloque}".`);
+            return;
+        }
+
+        const nuevosDatos = [];
+        contenido.split("\n").forEach(linea => {
+            const partes = linea.split(":").map(s=>s.trim());
+            if(partes.length >= 2 && partes[0] && partes[1]) {
+                const palabras = partes[0].split(",").map(p => p.trim().toLowerCase()).filter(p => p !== "");
+                const sinonimos = partes[1].split(",").map(s => s.trim().toLowerCase()).filter(s => s !== "");
+                
+                if(sinonimos.length > 0) {
+                    palabras.forEach(palabra => {
+                        nuevosDatos.push({palabra: palabra, sinonimos: sinonimos});
+                    });
+                }
+            }
+        });
+
+        if(nuevosDatos.length === 0) {
+            await showCustomModal("El contenido del bloque no tiene el formato correcto.");
+            return;
+        }
+        
+        bloques[nombreBloque] = nuevosDatos;
+        localStorage.setItem("bloquesGuardados", JSON.stringify(bloques));
+        cargarBloques();
+        document.getElementById("nombreBloque").value="";
+        document.getElementById("contenidoBloque").value="";
+        document.getElementById("nuevoBloqueForm").classList.add("hidden");
+        await showCustomModal(`Bloque "${nombreBloque}" guardado exitosamente.`);
+
+        if (returnToShazamAfterSave) {
+            mostrarSetupShazamQuiz();
+            returnToShazamAfterSave = false;
+        }
+    }
+
+    async function eliminarBloque(){
+        const bloqueAEliminar = document.getElementById("bloquesGuardados").value;
+        if(!bloqueAEliminar || "" === bloqueAEliminar) {
+            await showCustomModal("No hay bloque seleccionado para eliminar.");
+            return;
+        }
+        
+        const confirmDelete = await showCustomModal(`¿Estás seguro de eliminar el bloque "${bloqueAEliminar}"?`, true);
+        if(confirmDelete){
+            delete bloques[bloqueAEliminar];
+            localStorage.setItem("bloquesGuardados", JSON.stringify(bloques));
+            
+            const topTimes = JSON.parse(localStorage.getItem("topTimes")) || {};
+            if(topTimes[bloqueAEliminar]) {
+                delete topTimes[bloqueAEliminar];
+                localStorage.setItem("topTimes", JSON.stringify(topTimes));
+                displayTopTimes();
+            }
+            
+            cargarBloques();
+            document.getElementById("editorContenidoBloqueDiv").classList.add("hidden");
+            await showCustomModal(`Bloque "${bloqueAEliminar}" eliminado.`);
+        }
+    }
+
+    function actualizarUltimoUso(){
+        const lastUsed = JSON.parse(localStorage.getItem("ultimoUsoBloque"));
+        document.getElementById("ultimoUso").textContent = lastUsed && lastUsed.nombre && lastUsed.fecha ? `${lastUsed.nombre} (${lastUsed.fecha})` : "Ninguno aún.";
+    }
+
+    function actualizarSalaTrofeos(){
+        const completedBlocks = JSON.parse(localStorage.getItem("bloquesCompletados")) || [];
+        document.getElementById("listaTrofeos").innerHTML = completedBlocks.map(e=>`<li>✅ ${e.nombre} (${e.fecha})</li>`).join("") || "(vacío)";
+    }
+
+    async function registrarTrofeo(blockName){
+        const completedBlocks = JSON.parse(localStorage.getItem("bloquesCompletados")) || [];
+        if(!completedBlocks.some(b => b.nombre === blockName)){
+            completedBlocks.push({nombre: blockName, fecha: (new Date).toLocaleDateString("es-ES")});
+            localStorage.setItem("bloquesCompletados", JSON.stringify(completedBlocks));
+            await showCustomModal(`¡Felicidades! Has completado "${blockName}" sin errores. ¡Trofeo ganado!`);
+        }
+    }
+
+    async function actualizarTopTime(quizName, timeInSeconds){
+        let topTimes = JSON.parse(localStorage.getItem("topTimes")) || {};
+        if(!topTimes[quizName] || timeInSeconds < topTimes[quizName]){
+            topTimes[quizName] = timeInSeconds;
+            localStorage.setItem("topTimes", JSON.stringify(topTimes));
+            await showCustomModal(`¡Nuevo Mejor Tiempo para ${quizName}: ${formatTime(timeInSeconds)}!`);
+        }
+    }
+
+    function displayTopTimes(){
+        const topTimes = JSON.parse(localStorage.getItem("topTimes")) || {};
+        const listElement = document.getElementById("listaTopTimes");
+        listElement.innerHTML = "";
+        const sortedNames = Object.keys(topTimes).sort((a,b) => topTimes[a] - topTimes[b]);
+        if(sortedNames.length > 0){
+            sortedNames.forEach(name => {
+                const time = topTimes[name];
+                const listItem = document.createElement("li");
+                listItem.textContent = `🏆 ${name}: ${formatTime(time)}`;
+                listElement.appendChild(listItem);
+            });
+        } else {
+            listElement.innerHTML = "(No hay mejores tiempos aún)";
+        }
+    }
+
+    document.getElementById('guardarCambiosBloqueBtn').addEventListener('click', guardarCambiosBloque);
+    document.getElementById('bloquesGuardados').addEventListener('change', mostrarContenidoEditarBlooque);
+    document.getElementById('repasoBloqueSelect').addEventListener('change', mostrarContenidoRepaso);
+
+    recuperarBloques();
+    actualizarUltimoUso();
+    actualizarSalaTrofeos();
+    displayTopTimes();
+    calcularDiasRestantes();
+  </script>
+</body>
+</html>
