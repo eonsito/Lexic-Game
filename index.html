@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Remember Quiz Pro - CEPUNS Edition</title>
+  <title>Remember Quiz Pro</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -15,9 +15,8 @@
       --tertiary-dark-color: #e74c3c;
       --accent-color: #f39c12;
       --accent-dark-color: #e67e22;
-      --cepuns-color: #cb2d3e; 
-      --cepuns-dark-color: #ef473a;
-      --search-color: #8e44ad; /* Morado para búsqueda */
+      /* Eliminado color CEPUNS */
+      --search-color: #8e44ad;
       --search-dark-color: #732d91;
       --text-color: #333;
       --light-text-color: #666;
@@ -165,12 +164,6 @@
         color: white;
     }
 
-    button#btnCepuns {
-        background: linear-gradient(to right, var(--cepuns-color), var(--cepuns-dark-color));
-        color: white;
-        border: 2px solid #fff; 
-    }
-
     /* ESTILO BOTON BUSCAR */
     button.btn-search {
         background: linear-gradient(to right, var(--search-color), var(--search-dark-color));
@@ -189,7 +182,6 @@
     button[onclick*="salirRepaso"],
     button[onclick*="ocultarSetupMultiQuiz"],
     button[onclick*="ocultarSetupShazamQuiz"],
-    button[onclick*="ocultarSetupCepuns"], 
     button[onclick*="ocultarBusqueda"],
     button[onclick*="location.reload()"],
     button[onclick*="eliminarBloque"],
@@ -419,7 +411,7 @@
         accent-color: var(--accent-color);
     }
     
-    #bloqueCheckboxContainer, #cepunsCheckboxContainer {
+    #bloqueCheckboxContainer {
         background-color: #f9f9f9;
         border: 2px solid var(--border-color);
         text-align: left; 
@@ -430,18 +422,13 @@
         border-radius: var(--border-radius);
     }
 
-    #bloqueCheckboxContainer label, #cepunsCheckboxContainer label {
+    #bloqueCheckboxContainer label {
         font-weight: 500;
         padding: 8px 0;
         display: block;
         cursor: pointer;
     }
     
-    #cepunsCheckboxContainer label:hover {
-        background-color: #ffeaea;
-        color: var(--cepuns-dark-color);
-    }
-
     #contenidoRepaso, #resultadosBusqueda {
         background-color: #f9f9f9;
         border: 2px solid var(--border-color);
@@ -574,7 +561,6 @@
         <button onclick="iniciarQuiz()">🎯 Iniciar Quiz Normal</button>
         <button id="showMultiQuizBtn" onclick="mostrarSetupMultiQuiz()">🧠 Iniciar Multi-Quiz</button>
         <button id="showShazamQuizBtn" onclick="mostrarSetupShazamQuiz()">⚡️ ¡Shazam!</button>
-        <button id="btnCepuns" onclick="mostrarSetupCepuns()">🎓 CEPUNS</button>
         
         <hr>
         <button onclick="mostrarFormularioBloque()">➕ Agregar Nuevo Bloque</button>
@@ -631,14 +617,6 @@
         <button onclick="ocultarSetupMultiQuiz()">↩️ Volver</button>
       </div>
 
-      <div id="cepunsSetup" class="hidden">
-        <h3 style="color: var(--cepuns-color);">🎓 Configuración CEPUNS</h3>
-        <p>Elige manualmente los bloques para tu examen:</p>
-        <div id="cepunsCheckboxContainer"></div>
-        <button id="btnCepuns" onclick="iniciarCepunsQuiz()">📝 Comenzar Examen CEPUNS</button>
-        <button onclick="ocultarSetupCepuns()">↩️ Volver</button>
-      </div>
-
       <div id="shazamQuizSetup" class="hidden">
         <h3>⚡️ ¡Shazam! Configuración</h3>
         <h4>📂 Selecciona UN Bloque</h4>
@@ -659,7 +637,7 @@
       <div id="quiz" class="hidden">
         <p id="quizTimer">00:00</p>
         <h3 id="pregunta"></h3>
-        <input type="text" id="respuesta" placeholder="Escribe el sinónimo" onkeydown="if(event.key==='Enter'){verificarRespuesta()}" autofocus>
+        <input type="text" id="respuesta" placeholder="Escribe el sinónimo" autocomplete="off" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault(); verificarRespuesta()}" autofocus>
         <button onclick="verificarRespuesta()">✅ Responder</button>
         <button onclick="salirQuiz()">🚪 Salir</button>
         <p id="mensaje"></p>
@@ -799,14 +777,12 @@
     function cargarBloques() {
       const select = document.getElementById("bloqueSelect");
       const multiCheckboxContainer = document.getElementById("bloqueCheckboxContainer");
-      const cepunsCheckboxContainer = document.getElementById("cepunsCheckboxContainer"); 
       const shazamSelect = document.getElementById("shazamBloqueSelect"); 
       const editorSelect = document.getElementById("bloquesGuardados");
       const repasoSelect = document.getElementById("repasoBloqueSelect");
       
       select.innerHTML = "";
       multiCheckboxContainer.innerHTML = "";
-      cepunsCheckboxContainer.innerHTML = ""; 
       shazamSelect.innerHTML = ""; 
       editorSelect.innerHTML = "";
       repasoSelect.innerHTML = "";
@@ -832,10 +808,6 @@
         const labelMulti = document.createElement("label");
         labelMulti.innerHTML = `<input type="checkbox" name="bloque" value="${nombre}"> ${nombre}`;
         multiCheckboxContainer.appendChild(labelMulti);
-
-        const labelCepuns = document.createElement("label");
-        labelCepuns.innerHTML = `<input type="checkbox" name="bloqueCepuns" value="${nombre}"> ${nombre}`;
-        cepunsCheckboxContainer.appendChild(labelCepuns);
       });
     }
 
@@ -845,8 +817,7 @@
         document.getElementById('setup').classList.add('hidden');
         document.getElementById('multiQuizSetup').classList.add('hidden');
         document.getElementById('shazamQuizSetup').classList.add('hidden');
-        document.getElementById('cepunsSetup').classList.add('hidden');
-        document.getElementById('busquedaSection').classList.add('hidden'); // Ocultar búsqueda
+        document.getElementById('busquedaSection').classList.add('hidden'); 
         document.getElementById('nuevoBloqueForm').classList.add('hidden');
         document.getElementById('editorBloques').classList.add('hidden');
         document.getElementById('repasoBloques').classList.add('hidden');
@@ -926,38 +897,6 @@
         document.getElementById('setup').classList.remove('hidden');
     }
 
-    function mostrarSetupCepuns() {
-        ocultarTodo();
-        document.getElementById('cepunsSetup').classList.remove('hidden');
-    }
-
-    function ocultarSetupCepuns() {
-        document.getElementById('cepunsSetup').classList.add('hidden');
-        document.getElementById('setup').classList.remove('hidden');
-    }
-
-    function iniciarCepunsQuiz() {
-        const selectedCheckboxes = document.querySelectorAll('#cepunsCheckboxContainer input[type="checkbox"]:checked');
-        if (selectedCheckboxes.length === 0) {
-            showCustomModal("Por favor, selecciona al menos un bloque para tu examen CEPUNS.");
-            return;
-        }
-
-        currentQuizBlockNames = Array.from(selectedCheckboxes).map(cb => cb.value);
-        const quizDisplayName = "Examen CEPUNS (" + currentQuizBlockNames.length + " bloques)";
-        
-        let questionList = [];
-        currentQuizBlockNames.forEach(blockName => {
-            if (bloques[blockName]) {
-                questionList.push(...bloques[blockName].slice());
-            }
-        });
-
-        questionList.sort(() => Math.random() - 0.5);
-        
-        commonStartQuiz(quizDisplayName, questionList);
-    }
-
 
     /**
      * Common function to start any quiz.
@@ -969,9 +908,7 @@
         preguntas = questionList;
         if (preguntas.length === 0) {
             await showCustomModal("El/los bloque(s) seleccionado(s) está(n) vacío(s).");
-            if (!document.getElementById('cepunsSetup').classList.contains('hidden')) {
-                // Stay here
-            } else if (!document.getElementById('multiQuizSetup').classList.contains('hidden')) {
+            if (!document.getElementById('multiQuizSetup').classList.contains('hidden')) {
                 // Stay here
             } else if (!document.getElementById('shazamQuizSetup').classList.contains('hidden')) {
                 // Stay here
@@ -1083,15 +1020,22 @@
         mensajeElement.textContent = "";
         mensajeElement.className = ""; 
         document.getElementById("pregunta").textContent = `🗨️ (${indice + 1}/${preguntas.length}) ¿Sinónimo de "${preguntas[indice].palabra}"?`;
-        document.getElementById("respuesta").value = "";
-        document.getElementById("respuesta").focus();
+        
+        const inputRespuesta = document.getElementById("respuesta");
+        inputRespuesta.value = "";
+        inputRespuesta.focus();
       } else {
         mostrarResultados();
       }
     }
 
     async function verificarRespuesta() {
-      const entrada = document.getElementById("respuesta").value.trim().toLowerCase();
+      const inputElement = document.getElementById("respuesta");
+      const entrada = inputElement.value.trim().toLowerCase();
+      // IMPORTANTE: Limpiamos y re-enfocamos INMEDIATAMENTE para mantener el teclado abierto
+      inputElement.value = "";
+      inputElement.focus();
+      
       const resp = quitarTildes(entrada);
       const palabraActual = preguntas[indice].palabra;
       const sinonimosOriginales = preguntas[indice].sinonimos;
